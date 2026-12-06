@@ -41,22 +41,22 @@
       {
         "feature_key": "cp",
         "feature_name": "Chest pain type",
-        "mean_abs_shap": 0.27634
+        "mean_abs_shap": 0.26658
       },
       {
         "feature_key": "trestbps",
         "feature_name": "Resting blood pressure (top number)",
-        "mean_abs_shap": 0.18788
-      },
-      {
-        "feature_key": "sex",
-        "feature_name": "Biological sex",
-        "mean_abs_shap": 0.04801
+        "mean_abs_shap": 0.18115
       },
       {
         "feature_key": "chol",
         "feature_name": "Total cholesterol",
-        "mean_abs_shap": 0.04614
+        "mean_abs_shap": 0.05559
+      },
+      {
+        "feature_key": "sex",
+        "feature_name": "Biological sex",
+        "mean_abs_shap": 0.05253
       },
       {
         "feature_key": "age",

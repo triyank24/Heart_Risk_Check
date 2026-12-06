@@ -101,9 +101,16 @@ def _plain_contribution_sentence(
     abs_val = abs(contribution)
     if abs_val < 1e-4:
         return f"{feature_name} ({display_value}) had almost no effect in this {method_name} view."
-    if contribution > 0:
-        return f"{feature_name} ({display_value}) pushed the estimated risk higher."
-    return f"{feature_name} ({display_value}) pulled the estimated risk lower."
+    direction = "up" if contribution > 0 else "down"
+    if method_name == "SHAP":
+        return (
+            f"Compared with the training-data reference, this value moved the model score {direction}. "
+            "This attribution does not mean that changing only this value would have the same effect."
+        )
+    return (
+        f"In LIME's local approximation around these answers, {feature_name} moved the model score {direction}. "
+        "This is a local model explanation, not a real-world cause-and-effect estimate."
+    )
 
 
 def compute_and_save_global_shap(
@@ -280,10 +287,50 @@ class RuntimeExplainerService:
                 }
             )
 
+        # Show an actual one-feature comparison as well as baseline-relative
+        # attributions. This answers whether increasing cholesterol changes
+        # this model's output while the other six answers stay fixed.
+        current_chol = float(validated_input["chol"])
+        lower_chol = max(100.0, current_chol - 25.0)
+        higher_chol = min(600.0, current_chol + 25.0)
+
+        def probability_at_cholesterol(value: float) -> float:
+            counterfactual = df_raw.copy()
+            counterfactual.loc[:, "chol"] = value
+            transformed = prep.transform(counterfactual)
+            return float(model.predict_proba(transformed)[0, 1])
+
+        lower_probability = probability_at_cholesterol(lower_chol)
+        higher_probability = probability_at_cholesterol(higher_chol)
+        delta = higher_probability - lower_probability
+        if abs(delta) < 5e-5:
+            sensitivity_direction = "unchanged"
+            sensitivity_text = (
+                f"With the other answers fixed, changing cholesterol from {lower_chol:g} to "
+                f"{higher_chol:g} mg/dL did not change this model's estimate at the displayed precision."
+            )
+        else:
+            sensitivity_direction = "raises" if delta > 0 else "lowers"
+            sensitivity_text = (
+                f"With the other answers fixed, changing cholesterol from {lower_chol:g} to "
+                f"{higher_chol:g} mg/dL {sensitivity_direction} this model's estimate from "
+                f"{lower_probability:.2%} to {higher_probability:.2%}."
+            )
+
         return {
             "model": model_key,
             "prediction_probability": round(prob_disease, 4),
             "base_value": round(base_val, 4),
+            "shap_scale": "log_odds" if model_key == "logistic_regression" else "probability",
+            "lime_scale": "local_probability_weight",
+            "cholesterol_sensitivity": {
+                "lower_cholesterol": lower_chol,
+                "higher_cholesterol": higher_chol,
+                "probability_at_lower": round(lower_probability, 4),
+                "probability_at_higher": round(higher_probability, 4),
+                "direction": sensitivity_direction,
+                "description": sensitivity_text,
+            },
             "shap": shap_items,
             "lime": lime_items,
         }

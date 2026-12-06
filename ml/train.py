@@ -26,6 +26,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_PATH = BASE_DIR / "data" / "heart.csv"
 DEFAULT_MODELS_DIR = BASE_DIR / "models"
 
+# The transformed tree feature order is: age, resting BP, cholesterol,
+# four chest-pain indicators, sex, exercise angina, fasting blood sugar.
+# Keep the fitted disease probability non-decreasing as cholesterol rises.
+TREE_MONOTONIC_CONSTRAINTS = [0, 0, 1, 0, 0, 0, 0, 0, 0, 0]
+
 
 def run_training_pipeline(
     csv_path: Path = DEFAULT_DATA_PATH,
@@ -62,6 +67,15 @@ def run_training_pipeline(
     )
     lr_search.fit(X_train_lr, y_train)
     best_lr = lr_search.best_estimator_
+    lr_feature_names = bundle["preprocessor_bundle"]["lr_preprocessor"].get_feature_names_out()
+    cholesterol_index = list(lr_feature_names).index("num__chol")
+    cholesterol_coefficient = float(best_lr.coef_[0, cholesterol_index])
+    if cholesterol_coefficient < 0:
+        raise ValueError(
+            "The selected Logistic Regression fit gives cholesterol a negative coefficient. "
+            "Inspect the dataset before saving models; the app requires higher cholesterol "
+            "to not lower this model's output."
+        )
 
     # 2. Decision Tree (unscaled numeric features, max_depth limited to avoid overfitting)
     dt_grid = {
@@ -71,6 +85,7 @@ def run_training_pipeline(
         "min_samples_leaf": [2, 5, 10],
         "ccp_alpha": [0.0, 0.005, 0.01],
         "class_weight": [None, "balanced"],
+        "monotonic_cst": [TREE_MONOTONIC_CONSTRAINTS],
     }
     dt_search = GridSearchCV(
         estimator=DecisionTreeClassifier(random_state=RANDOM_STATE),

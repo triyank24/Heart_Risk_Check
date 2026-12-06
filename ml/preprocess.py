@@ -113,6 +113,10 @@ def load_and_inspect_dataset(csv_path: Path) -> Tuple[pd.DataFrame, pd.Series, D
     # Replace physiologically invalid 0s in cholesterol / resting BP with NaN
     invalid_chol_zeros = int((X["chol"] == 0).sum())
     invalid_bp_zeros = int((X["trestbps"] == 0).sum())
+    chol_zero_target_counts = {
+        str(k): int(v)
+        for k, v in y.loc[X["chol"] == 0].value_counts().sort_index().items()
+    }
     X["chol"] = X["chol"].replace(0, np.nan)
     X["trestbps"] = X["trestbps"].replace(0, np.nan)
 
@@ -121,6 +125,7 @@ def load_and_inspect_dataset(csv_path: Path) -> Tuple[pd.DataFrame, pd.Series, D
         "selected_features": FEATURE_KEYS,
         "explicit_nans_in_7_features": int(df[FEATURE_KEYS].isna().sum().sum()),
         "invalid_chol_zeros": invalid_chol_zeros,
+        "invalid_chol_zero_target_counts": chol_zero_target_counts,
         "invalid_bp_zeros": invalid_bp_zeros,
         "class_counts": {str(k): int(v) for k, v in y.value_counts().sort_index().items()},
         "class_balance": {

@@ -495,6 +495,7 @@
     const method = state.activeXaiMethod;
     const items = method === "shap" ? data.shap : data.lime;
     const methodLabel = method.toUpperCase();
+    const comparison = data.cholesterol_sensitivity;
 
     if (!Array.isArray(items) || items.length === 0) {
       renderStatusBanner(
@@ -522,8 +523,8 @@
         const pillText = isNeutral
           ? "— Neutral"
           : raises
-          ? "▲ Raises risk"
-          : "▼ Lowers risk";
+          ? "▲ Moves score up"
+          : "▼ Moves score down";
         return `
           <li class="factor-item">
             <div>
@@ -538,14 +539,15 @@
       .join("");
 
     dom.explanationContainer.innerHTML = `
+      ${comparison ? `<div class="xai-explainer-box"><strong>Cholesterol what-if (model only)</strong><p>${escapeHtml(comparison.description)}</p><p>This changes cholesterol by itself; it is not a medical risk estimate.</p></div>` : ""}
       <div class="chart-legend-strip">
         <span class="legend-item">
           <span class="swatch swatch-teal" aria-hidden="true"></span>
-          <span>← Lowers estimated risk (teal)</span>
+          <span>← Moves model score down (teal)</span>
         </span>
         <span class="legend-item">
           <span class="swatch swatch-orange" aria-hidden="true"></span>
-          <span>Raises estimated risk → (orange)</span>
+          <span>Moves model score up → (orange)</span>
         </span>
       </div>
       <div class="chart-wrap">
@@ -555,7 +557,7 @@
     `;
 
     const canvas = document.getElementById("explanation-chart");
-    charts.renderExplanationChart(canvas, sorted, methodLabel);
+    charts.renderExplanationChart(canvas, sorted, methodLabel, data.shap_scale);
   }
 
   // --- Model Accuracy Section ---

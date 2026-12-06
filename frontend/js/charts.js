@@ -35,9 +35,9 @@
 
   /**
    * Render diverging horizontal bar chart for SHAP or LIME local explanation.
-   * Bars to the left (< 0) lower risk (teal); bars to the right (> 0) raise risk (orange).
+   * Bars show relative model-score contributions, not clinical risk changes.
    */
-  function renderExplanationChart(canvas, items, methodLabel) {
+  function renderExplanationChart(canvas, items, methodLabel, shapScale) {
     if (!canvas || !ensureChartLib() || !Array.isArray(items) || items.length === 0) {
       return;
     }
@@ -66,7 +66,11 @@
         labels,
         datasets: [
           {
-            label: `${methodLabel} contribution`,
+            label: methodLabel === "SHAP" && shapScale === "log_odds"
+              ? "SHAP contribution (log-odds)"
+              : methodLabel === "SHAP"
+              ? "SHAP contribution (probability)"
+              : "LIME local model weight",
             data: values,
             backgroundColor: colors,
             borderColor: borders,
@@ -91,8 +95,8 @@
                   Math.abs(item.contribution) < 1e-4
                     ? "Neutral effect"
                     : item.contribution > 0
-                    ? "Raises estimated risk"
-                    : "Lowers estimated risk";
+                    ? "Moves model score up"
+                    : "Moves model score down";
                 return `${dir} (${val >= 0 ? "+" : ""}${val}) — Value: ${item.display_value}`;
               },
             },
@@ -112,7 +116,11 @@
             },
             title: {
               display: true,
-              text: "← Lowers risk   |   Raises risk →",
+              text: methodLabel === "SHAP" && shapScale === "log_odds"
+                ? "← Lower log-odds   |   Higher log-odds →"
+                : methodLabel === "SHAP"
+                ? "← Lower probability   |   Higher probability →"
+                : "← Lower local weight   |   Higher local weight →",
               color: COLORS.text,
               font: { family: "Inter, sans-serif", size: 12, weight: "600" },
             },

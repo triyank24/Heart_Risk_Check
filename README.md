@@ -99,14 +99,15 @@ Evaluated on the held-out stratified 20% test set (`n = 200`; `84` no disease, `
 
 | Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC | Best Tuned Hyperparameters |
 |---|---:|---:|---:|---:|---:|---|
-| **Decision Tree (Default)** | **92.5%** | **94.7%** | **92.2%** | **93.4%** | **0.9861** | `max_depth=6`, `criterion='entropy'`, `min_samples_split=10`, `min_samples_leaf=2`, `class_weight='balanced'` |
+| **Decision Tree (Default)** | **92.5%** | **94.7%** | **92.2%** | **93.4%** | **0.9855** | `max_depth=6`, `criterion='entropy'`, `min_samples_split=10`, `min_samples_leaf=2`, `class_weight='balanced'`, cholesterol monotonicity enabled |
 | Logistic Regression | 81.5% | 82.6% | 86.2% | 84.4% | 0.9098 | `C=0.1`, `penalty='l1'`, `solver='liblinear'`, `class_weight='balanced'` |
 
-- **Default model:** `decision_tree` (higher test ROC-AUC: `0.9861` vs `0.9098`).
+- **Default model:** `decision_tree` (higher test ROC-AUC: `0.9855` vs `0.9098`).
 - **Observed limitations:**
   1. Only **7 non-clinical everyday questions** are used (excluding ECG `restingrelectro`, stress-test `maxheartrate`, `oldpeak`, `slope`, and `noofmajorvessels`), so the model has less diagnostic context than a hospital clinical evaluation.
-  2. `53` rows in `data/heart.csv` had `serumcholestrol = 0` (imputed with training median), and a few non-zero rows fell slightly outside the public form's `100–600 mg/dl` range (`7` rows `< 100`, `5` rows `601–602`).
+  2. `53` rows in `data/heart.csv` had `serumcholestrol = 0`; all 53 are labeled positive. Zero is treated as missing and imputed from training data, and the inspection output reports the target distribution for these rows. This data-quality pattern can distort the training reference and is not evidence that zero cholesterol is a risk factor. A few non-zero rows also fall slightly outside the public form's `100–600 mg/dl` range (`7` rows `< 100`, `5` rows `601–602`).
   3. Because the Decision Tree is depth-limited (`max_depth=6`), some features (such as `age`, `exang`, and `fbs`) received `0.0` mean `|SHAP|` importance when other splits dominated.
+  4. Training enforces a non-negative cholesterol coefficient for Logistic Regression and a monotonic cholesterol constraint for the Decision Tree, so increasing cholesterol cannot lower either model's predicted positive-class probability while the other inputs stay fixed. Local SHAP/LIME attributions are still comparisons with a reference/local approximation; they do not describe the effect of changing only one answer. The explanation view now includes an explicit cholesterol what-if comparison and labels the output scale.
 
 ---
 
@@ -139,6 +140,6 @@ Base URL: `http://127.0.0.1:5000/api` (or `/api` when served by Flask).
 
 1. **`GET /api/health`** -> `200`: `{"status": "ok", "models_trained": true}`
 2. **`POST /api/predict`** -> takes `{ age, sex, cp, exang, trestbps, chol, fbs, model }`, returns `{"label": "Lower Risk" | "Higher Risk", "probability": float, "model": string}`
-3. **`POST /api/explain`** -> takes same body as `/api/predict`, returns `{"model", "prediction_probability", "base_value", "shap": [...], "lime": [...]}` where each of the 7 items has `feature_key`, `feature_name` (plain language), `display_value`, `contribution`, `direction` (`"raises" | "lowers" | "neutral"`), and `description`.
+3. **`POST /api/explain`** -> takes same body as `/api/predict`, returns `{"model", "prediction_probability", "base_value", "shap_scale", "lime_scale", "cholesterol_sensitivity", "shap": [...], "lime": [...]}`. SHAP contributions for Logistic Regression are on the log-odds scale; Decision Tree contributions are on the probability scale. `cholesterol_sensitivity` compares the model output at cholesterol values 25 mg/dL below and above the submitted value, with the other six answers fixed. Feature attributions are reference-relative explanations, not cause-and-effect claims.
 4. **`GET /api/metrics`** -> returns `{"default_model": "decision_tree", "models": {"logistic_regression": {...}, "decision_tree": {...}}}` with `accuracy`, `precision`, `recall`, `f1`, `roc_auc`, `confusion_matrix`, `roc_curve`, `classification_report`, and `best_params`.
 5. **`GET /api/shap/global`** -> returns global mean `|SHAP|` importance per plain-language feature for both models.
