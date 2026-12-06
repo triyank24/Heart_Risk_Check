@@ -58,11 +58,14 @@ def evaluate_single_model(
 
     return {
         "name": model_name,
-        "accuracy": round(float(accuracy_score(y_test, y_pred)), 4),
-        "precision": round(float(precision_score(y_test, y_pred, zero_division=0)), 4),
-        "recall": round(float(recall_score(y_test, y_pred, zero_division=0)), 4),
-        "f1": round(float(f1_score(y_test, y_pred, zero_division=0)), 4),
-        "roc_auc": round(float(roc_auc_score(y_test, y_proba)), 4),
+        # Keep enough precision for the frontend to format percentages once.
+        # Four decimals made 0.934497... become 0.9345, which then displayed
+        # as 93.5% instead of the correctly rounded 93.4%.
+        "accuracy": round(float(accuracy_score(y_test, y_pred)), 6),
+        "precision": round(float(precision_score(y_test, y_pred, zero_division=0)), 6),
+        "recall": round(float(recall_score(y_test, y_pred, zero_division=0)), 6),
+        "f1": round(float(f1_score(y_test, y_pred, zero_division=0)), 6),
+        "roc_auc": round(float(roc_auc_score(y_test, y_proba)), 6),
         "confusion_matrix": cm,
         "roc_curve": {
             "fpr": [round(float(x), 5) for x in fpr],
@@ -119,3 +122,4 @@ def evaluate_and_save_metrics(
         json.dump(payload, f, indent=2)
 
     return payload
+

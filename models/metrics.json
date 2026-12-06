@@ -4,10 +4,10 @@
     "logistic_regression": {
       "name": "Logistic Regression",
       "accuracy": 0.815,
-      "precision": 0.8264,
-      "recall": 0.8621,
-      "f1": 0.8439,
-      "roc_auc": 0.9098,
+      "precision": 0.826446,
+      "recall": 0.862069,
+      "f1": 0.843882,
+      "roc_auc": 0.909791,
       "confusion_matrix": [
         [
           63,
@@ -213,10 +213,10 @@
     "decision_tree": {
       "name": "Decision Tree",
       "accuracy": 0.925,
-      "precision": 0.9469,
-      "recall": 0.9224,
-      "f1": 0.9345,
-      "roc_auc": 0.9855,
+      "precision": 0.946903,
+      "recall": 0.922414,
+      "f1": 0.934498,
+      "roc_auc": 0.98553,
       "confusion_matrix": [
         [
           78,
