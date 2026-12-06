@@ -521,10 +521,10 @@
           ? "factor-pill-higher"
           : "factor-pill-lower";
         const pillText = isNeutral
-          ? "— Neutral"
+          ? "— No local effect"
           : raises
-          ? "▲ Moves score up"
-          : "▼ Moves score down";
+          ? "▲ Model estimate up"
+          : "▼ Model estimate down";
         return `
           <li class="factor-item">
             <div>
@@ -543,11 +543,11 @@
       <div class="chart-legend-strip">
         <span class="legend-item">
           <span class="swatch swatch-teal" aria-hidden="true"></span>
-          <span>← Moves model score down (teal)</span>
+          <span>← Model estimate lower (teal)</span>
         </span>
         <span class="legend-item">
           <span class="swatch swatch-orange" aria-hidden="true"></span>
-          <span>Moves model score up → (orange)</span>
+          <span>Model estimate higher → (orange)</span>
         </span>
       </div>
       <div class="chart-wrap">
