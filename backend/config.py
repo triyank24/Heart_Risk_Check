@@ -60,6 +60,7 @@ MODEL_ARTIFACTS = {
     "logistic_regression": MODELS_DIR / "logistic_regression.joblib",
     "decision_tree": MODELS_DIR / "decision_tree.joblib",
     "preprocessor": MODELS_DIR / "preprocessor.joblib",
+    "explainer_background": MODELS_DIR / "explainer_background.joblib",
     "metrics": MODELS_DIR / "metrics.json",
     "shap_global": MODELS_DIR / "shap_global.json",
 }

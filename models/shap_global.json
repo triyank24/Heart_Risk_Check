@@ -1,0 +1,78 @@
+{
+  "models": {
+    "logistic_regression": [
+      {
+        "feature_key": "cp",
+        "feature_name": "Chest pain type",
+        "mean_abs_shap": 0.95667
+      },
+      {
+        "feature_key": "trestbps",
+        "feature_name": "Resting blood pressure (top number)",
+        "mean_abs_shap": 0.81514
+      },
+      {
+        "feature_key": "chol",
+        "feature_name": "Total cholesterol",
+        "mean_abs_shap": 0.47325
+      },
+      {
+        "feature_key": "fbs",
+        "feature_name": "Fasting blood sugar above 120 mg/dl",
+        "mean_abs_shap": 0.24372
+      },
+      {
+        "feature_key": "sex",
+        "feature_name": "Biological sex",
+        "mean_abs_shap": 0.04034
+      },
+      {
+        "feature_key": "age",
+        "feature_name": "Age",
+        "mean_abs_shap": 0.01797
+      },
+      {
+        "feature_key": "exang",
+        "feature_name": "Chest pain during exercise",
+        "mean_abs_shap": 0.0
+      }
+    ],
+    "decision_tree": [
+      {
+        "feature_key": "cp",
+        "feature_name": "Chest pain type",
+        "mean_abs_shap": 0.27634
+      },
+      {
+        "feature_key": "trestbps",
+        "feature_name": "Resting blood pressure (top number)",
+        "mean_abs_shap": 0.18788
+      },
+      {
+        "feature_key": "sex",
+        "feature_name": "Biological sex",
+        "mean_abs_shap": 0.04801
+      },
+      {
+        "feature_key": "chol",
+        "feature_name": "Total cholesterol",
+        "mean_abs_shap": 0.04614
+      },
+      {
+        "feature_key": "age",
+        "feature_name": "Age",
+        "mean_abs_shap": 0.0
+      },
+      {
+        "feature_key": "exang",
+        "feature_name": "Chest pain during exercise",
+        "mean_abs_shap": 0.0
+      },
+      {
+        "feature_key": "fbs",
+        "feature_name": "Fasting blood sugar above 120 mg/dl",
+        "mean_abs_shap": 0.0
+      }
+    ]
+  }
+}

@@ -131,17 +131,10 @@
               <div>
                 <h2>Estimated risk</h2>
                 <p class="card-subtitle">
-                  Calculated live by the Python backend using your chosen model.
+                  Automatically evaluated using our most accurate model.
                 </p>
               </div>
-              <div class="model-selector-wrap">
-                <label for="model-select" class="model-select-label">Model</label>
-                <select id="model-select" class="model-select" aria-label="Choose prediction model">
-                  <option value="logistic_regression">Logistic Regression</option>
-                  <option value="decision_tree">Decision Tree</option>
-                </select>
-                <span id="default-model-hint" class="default-model-hint"></span>
-              </div>
+              <span class="auto-model-pill" id="active-model-badge">Auto-selected</span>
             </div>
 
             <div id="result-state-container" class="state-container" aria-live="polite">
@@ -154,6 +147,19 @@
                 </p>
               </div>
             </div>
+
+            <details class="advanced-model-details">
+              <summary>Compare individual models (for project demo)</summary>
+              <div class="advanced-model-body">
+                <label for="model-select" class="model-select-label">Model mode</label>
+                <select id="model-select" class="model-select" aria-label="Choose prediction model">
+                  <option value="auto" selected>Automatic — use best model (Recommended)</option>
+                  <option value="decision_tree">Decision Tree</option>
+                  <option value="logistic_regression">Logistic Regression</option>
+                </select>
+                <span id="default-model-hint" class="default-model-hint"></span>
+              </div>
+            </details>
           </div>
 
           <!-- Why Did The Model Say This? (SHAP / LIME) -->

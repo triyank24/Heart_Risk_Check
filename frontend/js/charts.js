@@ -50,8 +50,12 @@
 
     const labels = sorted.map((item) => item.feature_name);
     const values = sorted.map((item) => Number(item.contribution) || 0);
-    const colors = values.map((v) => (v >= 0 ? COLORS.orangeSoft : COLORS.tealSoft));
-    const borders = values.map((v) => (v >= 0 ? COLORS.orange : COLORS.teal));
+    const colors = values.map((v) =>
+      Math.abs(v) < 1e-4 ? "rgba(100, 116, 139, 0.5)" : v > 0 ? COLORS.orangeSoft : COLORS.tealSoft
+    );
+    const borders = values.map((v) =>
+      Math.abs(v) < 1e-4 ? COLORS.slate : v > 0 ? COLORS.orange : COLORS.teal
+    );
 
     const maxAbs = Math.max(...values.map((v) => Math.abs(v)), 0.05);
     const axisBound = Number((maxAbs * 1.18).toFixed(3));
@@ -84,7 +88,11 @@
                 const item = sorted[ctx.dataIndex];
                 const val = Number(item.contribution).toFixed(4);
                 const dir =
-                  item.contribution >= 0 ? "Raises estimated risk" : "Lowers estimated risk";
+                  Math.abs(item.contribution) < 1e-4
+                    ? "Neutral effect"
+                    : item.contribution > 0
+                    ? "Raises estimated risk"
+                    : "Lowers estimated risk";
                 return `${dir} (${val >= 0 ? "+" : ""}${val}) — Value: ${item.display_value}`;
               },
             },

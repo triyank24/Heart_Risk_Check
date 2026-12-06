@@ -94,17 +94,19 @@ def validate_prediction_payload(payload: Any) -> Dict[str, Any]:
 
         cleaned[field_name] = normalized
 
-    # Validate model selector
-    raw_model = payload.get("model")
-    if not raw_model or not isinstance(raw_model, str):
+    # Validate model selector (optional or 'auto' picks the preferable model automatically)
+    raw_model = payload.get("model", "auto")
+    if raw_model is None or raw_model == "":
+        cleaned["model"] = "auto"
+    elif not isinstance(raw_model, str):
         errors["model"] = (
-            "Model selection is required and must be 'logistic_regression' or 'decision_tree'."
+            "Model must be 'auto', 'logistic_regression', or 'decision_tree'."
         )
     else:
         normalized_model = raw_model.strip().lower()
-        if normalized_model not in SUPPORTED_MODELS:
+        if normalized_model != "auto" and normalized_model not in SUPPORTED_MODELS:
             errors["model"] = (
-                "Model must be 'logistic_regression' or 'decision_tree'."
+                "Model must be 'auto', 'logistic_regression', or 'decision_tree'."
             )
         else:
             cleaned["model"] = normalized_model

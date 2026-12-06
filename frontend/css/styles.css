@@ -616,6 +616,43 @@ a:hover {
   min-height: 16px;
 }
 
+.auto-model-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--teal-bg);
+  border: 1px solid var(--teal-border);
+  color: var(--teal-dark);
+  white-space: nowrap;
+}
+
+.advanced-model-details {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.advanced-model-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--blue-dark);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.advanced-model-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
 .xai-toggle,
 .accuracy-model-tabs {
   display: inline-flex;
@@ -881,6 +918,12 @@ a:hover {
   background: var(--orange-bg);
   color: var(--orange-dark);
   border: 1px solid var(--orange-border);
+}
+
+.factor-pill-neutral {
+  background: var(--bg-alt);
+  color: var(--text-subtle);
+  border: 1px solid var(--border-strong);
 }
 
 /* --- How It Works Steps --- */

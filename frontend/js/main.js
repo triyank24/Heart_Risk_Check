@@ -11,7 +11,8 @@
   const { FIELDS_CONFIG, MODELS_CONFIG, api, charts } = global.HeartCheck;
 
   const state = {
-    selectedModel: "logistic_regression",
+    predictionModel: "auto",
+    metricsModel: "decision_tree",
     defaultModel: null,
     activeXaiMethod: "shap",
     lastValidAnswers: null,
@@ -34,6 +35,7 @@
 
     dom.modelSelect = document.getElementById("model-select");
     dom.defaultModelHint = document.getElementById("default-model-hint");
+    dom.activeModelBadge = document.getElementById("active-model-badge");
     dom.resultContainer = document.getElementById("result-state-container");
     dom.explanationContainer = document.getElementById("explanation-state-container");
 
@@ -388,7 +390,7 @@
 
     const payload = {
       ...answers,
-      model: state.selectedModel,
+      model: state.predictionModel,
     };
 
     renderStatusBanner(
@@ -443,9 +445,15 @@
     const fillClass = isHigher ? "probability-fill-higher" : "probability-fill-lower";
     const symbol = isHigher ? "▲" : "✓";
 
+    if (dom.activeModelBadge) {
+      dom.activeModelBadge.textContent = data.auto_selected
+        ? `Best model: ${modelName}`
+        : `Manual: ${modelName}`;
+    }
+
     const plainExplanation = isHigher
-      ? `Based on the patterns learned by the ${modelName} model, your combination of answers aligns more closely with the higher-risk group (${pct}% estimated probability).`
-      : `Based on the patterns learned by the ${modelName} model, your combination of answers aligns more closely with the lower-risk group (${pct}% estimated probability).`;
+      ? `Based on patterns in clinical heart disease data, your combination of answers aligns more closely with the higher-risk group (${pct}% estimated probability).`
+      : `Based on patterns in clinical heart disease data, your combination of answers aligns more closely with the lower-risk group (${pct}% estimated probability).`;
 
     dom.resultContainer.innerHTML = `
       <div class="risk-badge ${badgeClass}">
@@ -454,7 +462,7 @@
       </div>
 
       <div class="probability-row">
-        <span>Estimated probability (${escapeHtml(modelName)})</span>
+        <span>Estimated risk probability</span>
         <span class="probability-value">${pct}%</span>
       </div>
 
@@ -504,9 +512,18 @@
 
     const factorRows = sorted
       .map((item) => {
-        const raises = item.direction === "raises" || Number(item.contribution) > 0;
-        const pillClass = raises ? "factor-pill-higher" : "factor-pill-lower";
-        const pillText = raises ? "▲ Raises risk" : "▼ Lowers risk";
+        const isNeutral = item.direction === "neutral" || Math.abs(Number(item.contribution)) < 1e-4;
+        const raises = !isNeutral && (item.direction === "raises" || Number(item.contribution) > 0);
+        const pillClass = isNeutral
+          ? "factor-pill-neutral"
+          : raises
+          ? "factor-pill-higher"
+          : "factor-pill-lower";
+        const pillText = isNeutral
+          ? "— Neutral"
+          : raises
+          ? "▲ Raises risk"
+          : "▼ Lowers risk";
         return `
           <li class="factor-item">
             <div>
@@ -566,8 +583,14 @@
 
     if (state.metricsData && state.metricsData.default_model) {
       state.defaultModel = state.metricsData.default_model;
-      setSelectedModel(state.defaultModel, false);
-      dom.defaultModelHint.textContent = "Default: higher ROC-AUC model";
+      setMetricsModel(state.defaultModel);
+      const bestLabel =
+        (MODELS_CONFIG[state.defaultModel] && MODELS_CONFIG[state.defaultModel].label) ||
+        state.defaultModel;
+      dom.defaultModelHint.textContent = `Preferable model: ${bestLabel} (highest ROC-AUC)`;
+      if (dom.activeModelBadge && state.predictionModel === "auto") {
+        dom.activeModelBadge.textContent = `Best model: ${bestLabel}`;
+      }
     }
 
     renderMetricsDashboard();
@@ -577,7 +600,7 @@
     const metricsData = state.metricsData;
     if (!metricsData || !metricsData.models) return;
 
-    const modelKey = state.selectedModel;
+    const modelKey = state.metricsModel;
     const modelMetrics = metricsData.models[modelKey];
     if (!modelMetrics) return;
 
@@ -702,10 +725,9 @@
 
   // --- Actions & Sync ---
 
-  function setSelectedModel(modelId, rerunIfSubmitted) {
+  function setMetricsModel(modelId) {
     if (!MODELS_CONFIG[modelId]) return;
-    state.selectedModel = modelId;
-    dom.modelSelect.value = modelId;
+    state.metricsModel = modelId;
 
     dom.accuracyTabs.forEach((btn) => {
       const active = btn.dataset.metricsModel === modelId;
@@ -715,6 +737,18 @@
 
     if (state.metricsData) {
       renderMetricsDashboard();
+    }
+  }
+
+  function setPredictionModel(modelMode, rerunIfSubmitted) {
+    if (modelMode !== "auto" && !MODELS_CONFIG[modelMode]) return;
+    state.predictionModel = modelMode;
+    dom.modelSelect.value = modelMode;
+
+    if (modelMode !== "auto") {
+      setMetricsModel(modelMode);
+    } else if (state.defaultModel) {
+      setMetricsModel(state.defaultModel);
     }
 
     if (rerunIfSubmitted && state.lastValidAnswers) {
@@ -794,12 +828,12 @@
     dom.resetBtn.addEventListener("click", resetAll);
 
     dom.modelSelect.addEventListener("change", (e) => {
-      setSelectedModel(e.target.value, true);
+      setPredictionModel(e.target.value, true);
     });
 
     dom.accuracyTabs.forEach((btn) => {
       btn.addEventListener("click", () => {
-        setSelectedModel(btn.dataset.metricsModel, true);
+        setMetricsModel(btn.dataset.metricsModel);
       });
     });
 
