@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeartCheck AI — Explainable AI for Early Detection of Heart Disease</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="config/fields.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#check-risk">Skip to risk check form</a>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="HeartCheck AI Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 21s-7.2-4.65-9.6-9.15C.6 8.45 2.45 4.5 6.2 4.5c2.1 0 3.75 1.15 4.8 2.6 1.05-1.45 2.7-2.6 4.8-2.6 3.75 0 5.6 3.95 3.8 7.35C19.2 16.35 12 21 12 21z"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M6.5 12h2.4l1.4-2.8 2.4 5.2 1.6-2.4H17.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">HeartCheck AI</span>
+          <span class="brand-tag">Explainable Risk Explorer</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#check-risk" class="nav-link">Check risk</a>
+        <a href="#how-it-works" class="nav-link">How it works</a>
+        <a href="#model-accuracy" class="nav-link">Model accuracy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-badge">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span>Explainable Machine Learning (SHAP + LIME)</span>
+        </div>
+        <h1>Check your heart disease risk, and see why.</h1>
+        <p class="hero-subtitle">
+          Answer 7 everyday health questions to see how two transparent machine learning models
+          estimate heart disease risk — and which of your answers pushed the estimate up or down.
+        </p>
+
+        <div class="disclaimer-banner" role="note" aria-label="Educational disclaimer">
+          <div class="disclaimer-icon" aria-hidden="true">!</div>
+          <div>
+            <strong>Educational tool only — not a medical diagnosis, not a doctor.</strong>
+            This site is built for learning and research. Your answers are never saved or stored,
+            and you should always consult a qualified healthcare professional about any symptoms or
+            health concerns.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Workspace: Form + Result + Explanation -->
+    <section id="check-risk" class="section workspace-section">
+      <div class="container workspace-grid">
+        <!-- Left Column: About You Form -->
+        <div class="card form-card">
+          <div class="card-header">
+            <h2>About you</h2>
+            <p class="card-subtitle">
+              Answer all 7 questions below using everyday numbers from a checkup or home monitor.
+            </p>
+          </div>
+
+          <div class="inline-notice inline-notice-info">
+            <strong>Privacy &amp; medical note:</strong> Educational estimate only — not a
+            diagnosis. Nothing you enter is saved to any database or log.
+          </div>
+
+          <div
+            id="form-error-summary"
+            class="form-error-summary hidden"
+            role="alert"
+            aria-live="assertive"
+          ></div>
+
+          <form id="risk-form" novalidate>
+            <div id="dynamic-form-fields" class="fields-stack"></div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-btn" class="btn btn-primary">
+                Check my risk
+              </button>
+              <button type="button" id="sample-btn" class="btn btn-outline">
+                Use a sample person
+              </button>
+              <button type="button" id="reset-btn" class="btn btn-secondary">
+                Reset
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right Column: Prediction Result + SHAP/LIME Explanation -->
+        <div class="results-column">
+          <!-- Model Selector & Risk Result Card -->
+          <div id="result-section" class="card result-card">
+            <div class="result-top-bar">
+              <div>
+                <h2>Estimated risk</h2>
+                <p class="card-subtitle">
+                  Calculated live by the Python backend using your chosen model.
+                </p>
+              </div>
+              <div class="model-selector-wrap">
+                <label for="model-select" class="model-select-label">Model</label>
+                <select id="model-select" class="model-select" aria-label="Choose prediction model">
+                  <option value="logistic_regression">Logistic Regression</option>
+                  <option value="decision_tree">Decision Tree</option>
+                </select>
+                <span id="default-model-hint" class="default-model-hint"></span>
+              </div>
+            </div>
+
+            <div id="result-state-container" class="state-container" aria-live="polite">
+              <div class="empty-state">
+                <p class="empty-title">Ready when you are</p>
+                <p class="empty-text">
+                  Fill out the 7 questions on the left (or click <strong>Use a sample person</strong>)
+                  and press <strong>Check my risk</strong> to request a live estimate from the
+                  backend.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Why Did The Model Say This? (SHAP / LIME) -->
+          <div id="explanation-section" class="card explanation-card">
+            <div class="explanation-header">
+              <div>
+                <h2>Why did the model say this?</h2>
+                <p class="card-subtitle">
+                  See how each of your 7 answers pushed the estimated risk higher or lower.
+                </p>
+              </div>
+
+              <div class="xai-toggle" role="group" aria-label="Choose explanation method">
+                <button
+                  type="button"
+                  id="toggle-shap"
+                  class="toggle-btn active"
+                  data-xai="shap"
+                  aria-pressed="true"
+                >
+                  SHAP
+                </button>
+                <button
+                  type="button"
+                  id="toggle-lime"
+                  class="toggle-btn"
+                  data-xai="lime"
+                  aria-pressed="false"
+                >
+                  LIME
+                </button>
+              </div>
+            </div>
+
+            <div class="xai-explainer-box">
+              <p>
+                <strong>What are SHAP and LIME?</strong>
+                <strong>SHAP</strong> measures each answer's fair mathematical contribution compared
+                to an average person in the training data. <strong>LIME</strong> tests slight
+                variations around your specific answers to approximate why the model leaned one way
+                here.
+              </p>
+            </div>
+
+            <div id="explanation-state-container" class="state-container" aria-live="polite">
+              <div class="empty-state">
+                <p class="empty-title">Explanation appears after your check</p>
+                <p class="empty-text">
+                  Once a trained model runs your prediction, a diverging bar chart will show which
+                  factors lowered (teal, left) or raised (orange, right) the estimate.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="section section-alt">
+      <div class="container">
+        <div class="section-heading">
+          <h2>How it works</h2>
+          <p>Three transparent steps from everyday answers to explainable insights.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="card step-card">
+            <div class="step-number" aria-hidden="true">1</div>
+            <h3>Answer 7 everyday questions</h3>
+            <p>
+              Share basic details anyone can look up — age, biological sex, chest pain pattern,
+              exercise pain, top blood pressure number, total cholesterol, and fasting blood sugar.
+            </p>
+          </article>
+
+          <article class="card step-card">
+            <div class="step-number" aria-hidden="true">2</div>
+            <h3>The model estimates risk</h3>
+            <p>
+              Our Python backend validates your answers and runs either a Logistic Regression or a
+              depth-limited Decision Tree trained on clinical heart disease records.
+            </p>
+          </article>
+
+          <article class="card step-card">
+            <div class="step-number" aria-hidden="true">3</div>
+            <h3>You see the reasons</h3>
+            <p>
+              Instead of a black-box score, SHAP and LIME break down how each answer contributed —
+              showing what raised or lowered your estimated risk in plain English.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Accuracy Section -->
+    <section id="model-accuracy" class="section">
+      <div class="container">
+        <div class="accuracy-header">
+          <div>
+            <h2>Model accuracy &amp; transparency</h2>
+            <p class="section-subtitle">
+              Real evaluation metrics computed on a held-out test split. Nothing here is simulated
+              or hardcoded.
+            </p>
+          </div>
+          <div class="accuracy-model-tabs" role="group" aria-label="Inspect model metrics">
+            <button
+              type="button"
+              class="toggle-btn active"
+              data-metrics-model="logistic_regression"
+              aria-pressed="true"
+            >
+              Logistic Regression
+            </button>
+            <button
+              type="button"
+              class="toggle-btn"
+              data-metrics-model="decision_tree"
+              aria-pressed="false"
+            >
+              Decision Tree
+            </button>
+          </div>
+        </div>
+
+        <div class="inline-notice inline-notice-warning">
+          <strong>Important limitation:</strong> Because HeartCheck AI uses only 7 everyday
+          questions (omitting clinical tests like ECG, maximum heart rate during stress testing, and
+          angiography), the model has less information to go on than a full clinical model.
+        </div>
+
+        <div id="metrics-state-container" class="metrics-state-container" aria-live="polite">
+          <div class="status-banner status-loading">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Checking backend for trained model metrics...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-title">HeartCheck AI — Explainable AI for Early Detection of Heart Disease</p>
+        <p class="footer-note">
+          <strong>Educational-use disclaimer:</strong> Built as a 5th-semester college mini-project
+          using scikit-learn, SHAP, and LIME. This tool does not provide medical advice, diagnosis,
+          or treatment, and never stores or logs user answers.
+        </p>
+      </div>
+      <p class="footer-links">
+        <a href="#check-risk">Check risk</a> ·
+        <a href="#how-it-works">How it works</a> ·
+        <a href="#model-accuracy">Model accuracy</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
